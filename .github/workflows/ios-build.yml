@@ -47,7 +47,7 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/VOLTAdBlocker.app"
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/VOLT AdBlocker.app"
 
           test -d "$APP_PATH"
 

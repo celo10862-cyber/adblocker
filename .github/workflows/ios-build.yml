@@ -1,11 +1,11 @@
-```yaml
+
 name: iOS Build
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
-    tags: [ 'v*' ]
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -29,43 +29,48 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
-      - name: Validate JSON and plist files
+      - name: Validate configuration files
         run: |
           plutil -lint Configuration/*.plist Configuration/*.entitlements
-          python3 -m json.tool SafariBlocker/blockerList.json >/dev/null
+          python3 -m json.tool SafariBlocker/blockerList.json > /dev/null
 
       - name: Build unsigned iOS app
         run: |
-          xcodebuild -project VOLTAdBlocker.xcodeproj \
+          xcodebuild \
+            -project VOLTAdBlocker.xcodeproj \
             -scheme VOLTAdBlocker \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO build
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Package unsigned app artifact
+      - name: Package unsigned IPA
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/VOLTAdBlocker.app"
+
           test -d "$APP_PATH"
+
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
-          cd build && zip -r VOLT-AdBlocker-unsigned.ipa Payload
 
-      - name: Upload build artifact
+          cd build
+          zip -r VOLT-AdBlocker-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: VOLT-AdBlocker-unsigned-ipa
           path: build/VOLT-AdBlocker-unsigned.ipa
           if-no-files-found: error
+          retention-days: 30
 
-      # Automatically create a version tag after a successful main build.
-      - name: Generate automatic version tag
+      - name: Generate release version
         if: github.ref == 'refs/heads/main'
         id: version
         run: |
-          VERSION="v1.0.${GITHUB_RUN_NUMBER}"
+          VERSION="v1.0.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Generated release tag: $VERSION"
 
       - name: Create and push Git tag
         if: github.ref == 'refs/heads/main'
@@ -74,11 +79,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git tag "$TAG"
           git push origin "$TAG"
 
-      # Publish the IPA as a GitHub Release.
-      - name: Create GitHub Release
+      - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -88,4 +93,3 @@ jobs:
             build/VOLT-AdBlocker-unsigned.ipa \
             --title "VOLT AdBlocker $TAG" \
             --generate-notes
-```

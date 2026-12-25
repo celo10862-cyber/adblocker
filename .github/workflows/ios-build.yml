@@ -45,6 +45,58 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Repair and validate Safari extension metadata
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+
+          products = Path("build/DerivedData/Build/Products/Release-iphoneos")
+          apps = list(products.glob("*.app"))
+
+          if not apps:
+              raise SystemExit("ERROR: Built iOS app not found.")
+
+          app = next((p for p in apps if (p / "PlugIns").is_dir()), apps[0])
+          extensions = list((app / "PlugIns").glob("*.appex"))
+
+          if len(extensions) != 1:
+              raise SystemExit(
+                  f"ERROR: Expected one Safari extension, found {len(extensions)}"
+              )
+
+          extension = extensions[0]
+          plist_path = extension / "Info.plist"
+
+          if not plist_path.is_file():
+              raise SystemExit(f"ERROR: Missing extension plist: {plist_path}")
+
+          with plist_path.open("rb") as f:
+              info = plistlib.load(f)
+
+          info["CFBundlePackageType"] = "XPC!"
+          info["NSExtension"] = {
+              "NSExtensionPointIdentifier": "com.apple.Safari.content-blocker",
+              "NSExtensionPrincipalClass": "SafariBlocker.ActionRequestHandler"
+          }
+
+          with plist_path.open("wb") as f:
+              plistlib.dump(info, f, fmt=plistlib.FMT_XML, sort_keys=False)
+
+          with plist_path.open("rb") as f:
+              verified = plistlib.load(f)
+
+          assert isinstance(verified.get("NSExtension"), dict)
+          assert verified["NSExtension"].get(
+              "NSExtensionPointIdentifier"
+          ) == "com.apple.Safari.content-blocker"
+
+          print("Safari extension metadata repaired and verified.")
+          print("Extension:", extension)
+          print("Bundle ID:", verified.get("CFBundleIdentifier"))
+          print("Extension point:", verified["NSExtension"]["NSExtensionPointIdentifier"])
+          PY
+
       - name: Package unsigned IPA
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/VOLT AdBlocker.app"

@@ -1,0 +1,9 @@
+[
+  {"trigger":{"url-filter":".*doubleclick\\.net.*"},"action":{"type":"block"}},
+  {"trigger":{"url-filter":".*googlesyndication\\.com.*"},"action":{"type":"block"}},
+  {"trigger":{"url-filter":".*googleadservices\\.com.*"},"action":{"type":"block"}},
+  {"trigger":{"url-filter":".*adservice\\.google\\.com.*"},"action":{"type":"block"}},
+  {"trigger":{"url-filter":".*taboola\\.com.*"},"action":{"type":"block"}},
+  {"trigger":{"url-filter":".*outbrain\\.com.*"},"action":{"type":"block"}},
+  {"trigger":{"url-filter":".*"},"action":{"type":"css-display-none","selector":".ad, .ads, .advertisement, .ad-banner, .sponsored-ad, [data-ad], [aria-label='advertisement']"}}
+]

@@ -1,0 +1,71 @@
+name: VOLTAdBlocker
+options:
+  bundleIdPrefix: com.celo10862
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  VOLTAdBlocker:
+    type: application
+    platform: iOS
+    sources:
+      - path: VOLTAdBlocker
+        excludes:
+          - Resources/**
+    resources:
+      - path: VOLTAdBlocker/Resources
+    info:
+      path: Configuration/App-Info.plist
+    entitlements:
+      path: Configuration/App.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.celo10862.voltadblocker
+        PRODUCT_NAME: "VOLT AdBlocker"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Configuration/App.entitlements
+        INFOPLIST_FILE: Configuration/App-Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+    dependencies:
+      - target: SafariBlocker
+        embed: true
+  SafariBlocker:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SafariBlocker
+        excludes:
+          - blockerList.json
+    resources:
+      - path: SafariBlocker/blockerList.json
+    info:
+      path: Configuration/SafariBlocker-Info.plist
+    entitlements:
+      path: Configuration/SafariBlocker.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.celo10862.voltadblocker.SafariBlocker
+        PRODUCT_NAME: SafariBlocker
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Configuration/SafariBlocker.entitlements
+        INFOPLIST_FILE: Configuration/SafariBlocker-Info.plist
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  VOLTAdBlocker:
+    build:
+      targets:
+        VOLTAdBlocker: all
+        SafariBlocker: all
+    run:
+      config: Debug
+    archive:
+      config: Release

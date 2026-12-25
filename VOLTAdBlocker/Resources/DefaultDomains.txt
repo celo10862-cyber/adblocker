@@ -1,0 +1,11 @@
+# Small starter set only. Not a comprehensive list.
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adservice.google.com
+ads.yahoo.com
+ads-twitter.com
+adnxs.com
+advertising.com
+taboola.com
+outbrain.com

@@ -19,7 +19,7 @@ struct DashboardView: View {
                             metric("Safari extension", value: safari.isEnabled ? "On" : "Off", icon: "safari")
                         }
                         navigationCards
-                        Text("System DNS uses AdGuard's external encrypted resolver. iOS does not provide per-request DNS logs to this app. Locally added rules are a saved catalogue and are not automatically sent to the resolver.")
+                        Text("Safari uses VOLT's bundled content-blocking rules. Other apps and browsers can use AdGuard DNS only when a compatible system DNS profile is installed. iOS 27 deprecates the legacy profile format. VOLT cannot verify manual profile activation or read per-request DNS logs.")
                             .font(.footnote).foregroundStyle(.white.opacity(0.55)).multilineTextAlignment(.center).padding(.horizontal)
                     }.padding()
                 }
@@ -42,17 +42,25 @@ struct DashboardView: View {
 
     private var protectionCard: some View {
         VStack(spacing: 14) {
-            Image(systemName: dns.isEnabled ? "checkmark.shield.fill" : "shield.slash.fill")
-                .font(.system(size: 58)).foregroundStyle(dns.isEnabled ? .green : .orange)
-            Text(dns.isEnabled ? "DNS PROTECTION ENABLED" : "DNS PROTECTION NOT ACTIVE")
+            Image(systemName: "shield.slash.fill")
+                .font(.system(size: 58)).foregroundStyle(.orange)
+            Text("SYSTEM DNS NOT VERIFIED")
                 .font(.headline.weight(.bold)).foregroundStyle(.white)
             Text(dns.status).font(.caption).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
             Button {
-                Task { if dns.isConfigured { await dns.remove() } else { await dns.install() } }
+                dns.generateProfile()
             } label: {
-                Text(dns.isConfigured ? "REMOVE DNS CONFIGURATION" : "INSTALL DNS PROTECTION")
+                Text("GENERATE ADGUARD DNS PROFILE")
                     .font(.subheadline.weight(.bold)).foregroundStyle(.black).frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(Color.cyan, in: RoundedRectangle(cornerRadius: 13))
+            }
+            if let profileURL = dns.profileURL {
+                ShareLink(item: profileURL) {
+                    Label("SHARE DNS PROFILE", systemImage: "square.and.arrow.up")
+                        .font(.subheadline.weight(.bold)).foregroundStyle(.cyan)
+                }
+                Text("Install the shared .mobileconfig file using iOS Settings. The legacy profile format is deprecated on iOS 27 and may be rejected.")
+                    .font(.caption2).foregroundStyle(.white.opacity(0.55)).multilineTextAlignment(.center)
             }
             Button("Refresh status") { Task { await dns.refresh(); safari.refresh() } }
                 .font(.caption.weight(.semibold)).foregroundStyle(.cyan)
